@@ -1,0 +1,498 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高校编制测算</title>
+<style>
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b1020;color:#e5edff}
+  .wrap{max-width:1100px;margin:30px auto;padding:0 14px}
+  h1{
+    font-size:30px; /* 字号增大 */
+    margin:0 0 8px;
+    text-align: center; /* 标题居中 */
+  }
+  .chip{display:inline-block;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);margin-right:6px;margin-bottom:6px;font-size:14px;} /* 增大字号 */
+  .chip.active{border-color:#4da3ff;box-shadow:0 0 0 2px rgba(77,163,255,.2) inset}
+  .card{background:#101a33;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:12px}
+  .row{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;margin-bottom:8px}
+  .row label{width:48%;font-size:15px;color:#cbd8f2;} /* 字号调大 */
+  .row input,.row select{width:26%;padding:6px 8px;background:#0b1328;color:#e6f0ff;border:1px solid rgba(255,255,255,.12);border-radius:8px;outline:none}
+  .row .hint{width:26%;font-size:14px;color:#8ea7cd;text-align:right;} /* 字号调大 */
+  .btns{margin-top:8px;text-align:right}
+  .btn{display:inline-block;background:#4da3ff;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:bold;margin-left:8px;font-size:14px;} /* 字号调大 */
+  .btn.sec{background:#203155}
+  .hidden{display:none}
+  .kpis{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap}
+  .kpi{width:25%;padding:6px}
+  .kpi .box{background:#0b1328;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px}
+  .kpi .name{font-size:14px;color:#a9c0e6} /* 字号调大 */
+  .kpi .val{font-size:20px;font-weight:bold}
+  .ok{color:#16a34a}.warn{color:#f59e0b}.bad{color:#ef4444}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px dashed rgba(255,255,255,.08);padding:6px 6px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  canvas{width:100%;max-width:500px;height:300px;background:#0b1328;border:1px solid rgba(255,255,255,.08);border-radius:10px}
+  .two{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;gap:10px}
+  .two .box{flex:1;min-width:280px}
+  .warnbox{border-left:3px solid #f59e0b;padding-left:8px;margin-top:8px;font-size:12px;color:#ffd9a7}
+  .muted{color:#9db6e5;font-size:12px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.15);font-size:12px;color:#cfe2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>高校编制测算</h1>
+
+  <div>
+    <span id="chip1" class="chip active">1. 基础数据</span>
+    <span id="chip2" class="chip">2. 保障水平</span>
+    <span id="chip3" class="chip">3. 实际与成本</span>
+    <span id="chip4" class="chip">4. 结果</span>
+  </div>
+
+  <!-- Step 1 -->
+  <div id="step1" class="card">
+    <h3 style="font-size:20px;">① 基础数据</h3> <!-- 字号调大 -->
+    <div class="row"><label>在校学生总数</label><input id="students_total" type="number" value="12000"><div class="hint">人</div></div>
+    <div class="row"><label>在编教职工总数</label><input id="staff_total" type="number" value="1500"><div class="hint">用于后勤口径</div></div>
+    <div class="row"><label>二级学院数量</label><input id="colleges_count" type="number" value="10"><div class="hint">个</div></div>
+    <div class="row"><label>校级党群/行政部门数量</label><input id="party_admin_dept_count" type="number" value="7"><div class="hint">可按学校调整</div></div>
+    <div class="row"><label>每部门基准人手</label><input id="party_admin_staff_per_dept" type="number" value="3"><div class="hint">2–4 人</div></div>
+    <div class="row"><label>学院端党政办人手（人/学院）</label><input id="party_admin_staff_per_college" type="number" value="2"><div class="hint">1–3 人</div></div>
+    <div class="row"><label>校级领导岗位</label><input id="leadership_posts" type="number" value="8"><div class="hint">按规模分档</div></div>
+    <div class="row"><label>管理占比上限</label><input id="management_cap" type="number" value="0.20"><div class="hint">如 0.20</div></div>
+    <div class="row"><label>目标生师比（学生/教师）</label><input id="teacher_ssr_target" type="number" value="18"><div class="hint">16/18/11</div></div>
+    <div class="row"><label>学生:辅导员 比</label><input id="counselor_ratio" type="number" value="200"><div class="hint">建议 200</div></div>
+    <div class="row"><label>学院端学工管理（人/学院）</label><input id="student_affairs_staff_per_college" type="number" value="2"><div class="hint">1–3</div></div>
+    <div class="row"><label>每学院至少专职辅导员</label><input id="min_counselor_per_college" type="number" value="1"><div class="hint">0 表示不设</div></div>
+    <div class="row"><label>后勤服务比（人/岗）</label><input id="logistics_service_ratio" type="number" value="150"><div class="hint">例 150</div></div>
+    <div class="row"><label>后勤服务 · 关键岗占比</label><input id="logistics_key_share" type="number" value="0.4"><div class="hint">0–1</div></div>
+    <div class="row"><label>每学院固定岗位（书记+院长）</label><input id="fixed_leadership_per_college" type="number" value="0"><div class="hint">填 2 为每学院+2</div></div>
+    <div class="row"><label>共享系数</label><input id="shared_coefficient" type="number" value="0.9"><div class="hint">0.8–1</div></div>
+    <div class="row"><label>编制使用创新系数</label><input id="innovation_coefficient" type="number" value="0.85"><div class="hint">0.7–1</div></div>
+    <div class="row"><label>事企协同系数</label><input id="synergy_coefficient" type="number" value="0.8"><div class="hint">0.6–1</div></div>
+    <div class="btns">
+      <a href="#step2" class="btn" onclick="showStep(2);return false;">下一步 →</a>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="step2" class="card hidden">
+    <h3 style="font-size:20px;">② 保障水平</h3> <!-- 字号调大 -->
+    <div class="row"><label>默认保障水平</label>
+      <select id="level_default" onchange="applyLevelES5()">
+        <option value="basic">基本</option>
+        <option value="moderate" selected>适度</option>
+        <option value="full">充分</option>
+      </select>
+      <div class="hint">自动带出下列系数</div>
+    </div>
+    <div class="row"><label>教学科研系数</label><input id="coef_teaching" type="number" value="0.95"><div class="hint">0.90/0.95/1.00</div></div>
+    <div class="row"><label>党群行政系数</label><input id="coef_party_admin" type="number" value="1.00"><div class="hint">常取 1.00</div></div>
+    <div class="row"><label>学生工作系数</label><input id="coef_student_affairs" type="number" value="1.00"><div class="hint">常取 1.00</div></div>
+    <div class="row"><label>后勤服务系数</label><input id="coef_logistics" type="number" value="0.85"><div class="hint">0.70/0.85/1.00</div></div>
+    <div class="btns">
+      <a href="#step1" class="btn sec" onclick="showStep(1);return false;">← 上一步</a>
+      <a href="#step3" class="btn" onclick="showStep(3);return false;">下一步 →</a>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="step3" class="card hidden">
+    <h3 style="font-size:20px;">③ 实际与成本</h3> <!-- 字号调大 -->
+    <div class="row"><label>实际 · 教学科研</label><input id="actual_teaching" type="number" value="620"><div class="hint">人</div></div>
+    <div class="row"><label>实际 · 党群行政</label><input id="actual_party_admin" type="number" value="220"><div class="hint">人</div></div>
+    <div class="row"><label>实际 · 学生工作</label><input id="actual_student_affairs" type="number" value="75"><div class="hint">人</div></div>
+    <div class="row"><label>实际 · 后勤服务</label><input id="actual_logistics" type="number" value="110"><div class="hint">人</div></div>
+    <div class="row"><label>单位成本 · 教学科研</label><input id="unit_cost_teaching" type="number" value="28"><div class="hint">万元/年</div></div>
+    <div class="row"><label>单位成本 · 党群行政</label><input id="unit_cost_party_admin" type="number" value="23"><div class="hint">万元/年</div></div>
+    <div class="row"><label>单位成本 · 学生工作</label><input id="unit_cost_student_affairs" type="number" value="22"><div class="hint">万元/年</div></div>
+    <div class="row"><label>单位成本 · 后勤服务</label><input id="unit_cost_logistics" type="number" value="18"><div class="hint">万元/年</div></div>
+    <div class="btns">
+      <a href="#step2" class="btn sec" onclick="showStep(2);return false;">← 上一步</a>
+      <a href="#step4" class="btn" onclick="computeES5();showStep(4);return false;">生成结果 →</a>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div id="step4" class="card hidden">
+    <h3 style="font-size:20px;">④ 结果 · 图表与清单</h3> <!-- 字号调大 -->
+    <div class="kpis">
+      <div class="kpi"><div class="box"><div class="name">教师充足度</div><div id="kpi_teacher_ratio" class="val">-</div><div class="muted" id="kpi_teacher_tag">达标=1.00</div></div></div>
+      <div class="kpi"><div class="box"><div class="name">辅导员合规度</div><div id="kpi_counselor_ratio" class="val">-</div><div class="muted" id="kpi_counselor_tag">≥1.00 合规</div></div></div>
+      <div class="kpi"><div class="box"><div class="name">管理占比（推荐）</div><div id="kpi_mgmt_share" class="val">-</div><div class="muted" id="kpi_mgmt_tag">≤上限为宜</div></div></div>
+      <div class="kpi"><div class="box"><div class="name">总成本差额</div><div id="kpi_cost_gap" class="val">-</div><div class="muted" id="kpi_cost_tag">实际 vs 推荐（万元/年）</div></div></div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <div class="muted" style="margin:4px 0">达标度雷达（<span style="color:#4da3ff">蓝 = 推荐=1</span>，<span style="color:#fff">白 = 实际/推荐</span>）</div>
+        <canvas id="radar" width="500" height="300"></canvas>
+      </div>
+      <div class="box">
+        <div class="muted" style="margin:4px 0">缺口柱状图（推荐−实际，正=缺，负=冗）</div>
+        <canvas id="bar" width="500" height="300"></canvas>
+      </div>
+    </div>
+
+    <div id="warnBox" class="warnbox" style="display:none"></div>
+
+    <div class="card" style="margin-top:10px">
+      <table id="table">
+        <thead><tr><th>类别</th><th>测算结果</th><th>实际</th><th>缺口</th><th>单位成本</th><th>测算成本</th><th>实际成本</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="muted" style="margin-top:6px">
+        <span class="pill">口径</span>
+        教师 = 学生/目标生师比 × 教学系数；学工 = [ceil(学生/200) + 学院×学工人手] × 学工系数；党群行政 = [部门×每部门 + 学院×党政办 + 领导 + 每学院固定岗位] × 党群系数；后勤服务 = [(学生+教职工)/服务比 × 关键岗占比] × 后勤系数。
+      </div>
+      <div class="btns" style="text-align:left"><a href="#step1" class="btn" onclick="showStep(1);return false;">返回</a></div> <!-- 新增返回按钮 -->
+    </div>
+  </div>
+</div>
+
+<script>
+
+function showStep(n){
+  var i, ids=['step1','step2','step3','step4'];
+  for(i=0;i<ids.length;i++){
+    var el = document.getElementById(ids[i]);
+    var chip = document.getElementById('chip'+(i+1));
+    if(el){ el.className = 'card' + (i===n-1?'':' hidden'); }
+    if(chip){ chip.className = 'chip' + (i===n-1?' active':''); }
+  }
+  if(n===4){ try{ computeES5(); }catch(e){} }
+  window.scrollTo(0,0);
+}
+function applyLevelES5(){
+  var sel = document.getElementById('level_default');
+  var v = sel ? sel.value : 'moderate';
+  var pre = {
+    basic:{teaching:0.90,party_admin:1.00,student_affairs:1.00,logistics:0.70},
+    moderate:{teaching:0.95,party_admin:1.00,student_affairs:1.00,logistics:0.85},
+    full:{teaching:1.00,party_admin:1.00,student_affairs:1.00,logistics:1.00}
+  }[v];
+  if(!pre) return;
+  document.getElementById('coef_teaching').value = pre.teaching;
+  document.getElementById('coef_party_admin').value = pre.party_admin;
+  document.getElementById('coef_student_affairs').value = pre.student_affairs;
+  document.getElementById('coef_logistics').value = pre.logistics;
+}
+function num(id){
+  var el=document.getElementById(id);
+  var x = el ? parseFloat(el.value) : NaN;
+  return isFinite(x)? x : 0;
+}
+function setVal(id, val, cls){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = val;
+  if(cls){ el.className = 'val '+cls; }
+}
+function drawRadarRatio(canvasId, labels, actualRatio){
+  // 绘达标度：蓝线=推荐(=1圈)，白线=实际/推荐
+  var c = document.getElementById(canvasId);
+  if(!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2, cy=H/2, R=Math.min(W,H)*0.38, N=labels.length;
+
+  // 设定固定刻度（0.5、1.0、1.25、1.5）
+  var ticks = [0.5, 1.0, 1.25, 1.5];
+  ctx.strokeStyle='rgba(255,255,255,0.15)';
+  var i,j;
+  for(j=0;j<ticks.length;j++){
+    var rratio = ticks[j]/ticks[ticks.length-1]; // 映射到 [0,1] 半径
+    ctx.beginPath();
+    for(i=0;i<N;i++){
+      var ang = (Math.PI*2)*i/N - Math.PI/2;
+      var x = cx + R*rratio*Math.cos(ang);
+      var y = cy + R*rratio*Math.sin(ang);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath(); ctx.stroke();
+  }
+  // 轴与标签
+  ctx.fillStyle='#cfe2ff'; ctx.font='12px Arial';
+  for(i=0;i<N;i++){
+    var ang2=(Math.PI*2)*i/N - Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(ang2), cy+R*Math.sin(ang2)); ctx.stroke();
+    var lx = cx + (R+12)*Math.cos(ang2);
+    var ly = cy + (R+12)*Math.sin(ang2);
+    ctx.textAlign = lx>=cx?'left':'right';
+    ctx.textBaseline = ly>=cy?'top':'bottom';
+    ctx.fillText(labels[i], lx, ly);
+  }
+  // 画推荐圈（=1）蓝线
+  ctx.beginPath();
+  for(i=0;i<N;i++){
+    var a = (Math.PI*2)*i/N - Math.PI/2;
+    var x1 = cx + R*(1/ticks[ticks.length-1])*Math.cos(a);
+    var y1 = cy + R*(1/ticks[ticks.length-1])*Math.sin(a);
+    if(i===0) ctx.moveTo(x1,y1); else ctx.lineTo(x1,y1);
+  }
+  ctx.closePath();
+  ctx.strokeStyle='rgba(77,163,255,1)'; ctx.lineWidth=2; ctx.stroke();
+
+  // 画实际=白线（可带轻微填充）
+  ctx.beginPath();
+  for(i=0;i<N;i++){
+    var r = Math.max(0, Math.min(actualRatio[i], ticks[ticks.length-1])); // clamp to max tick
+    var ang3=(Math.PI*2)*i/N - Math.PI/2;
+    var rr = (r/ticks[ticks.length-1]);
+    var x2 = cx + R*rr*Math.cos(ang3);
+    var y2 = cy + R*rr*Math.sin(ang3);
+    if(i===0) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2);
+  }
+  ctx.closePath();
+  ctx.strokeStyle='rgba(255,255,255,1)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.fill();
+}
+
+function drawBarES5(canvasId, labels, gaps){
+  var c = document.getElementById(canvasId);
+  if(!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+
+  if(!labels || !labels.length){ return; }
+
+  var padL=46, padR=20, padT=16, padB=30;
+  var plotW = W - padL - padR;
+  var plotH = H - padT - padB;
+  var zeroY = padT + plotH/2;
+
+  var i, maxAbs=0;
+  for(i=0;i<gaps.length;i++){ var a=Math.abs(gaps[i]); if(a>maxAbs) maxAbs=a; }
+  if(!(maxAbs>0)){ maxAbs = 1; }
+
+  function niceStep(x){
+    var exp = Math.floor(Math.log(x)/Math.log(10));
+    var base = Math.pow(10, exp);
+    var frac = x/base;
+    var step;
+    if(frac<=1) step=0.2*base;
+    else if(frac<=2) step=0.5*base;
+    else if(frac<=5) step=1*base;
+    else step=2*base;
+    return step;
+  }
+  var step = niceStep(maxAbs);
+  var yMax = step * Math.ceil(maxAbs/step);
+  if(!(yMax>0)){ yMax = step || 1; }
+
+  var tickCount = Math.round(2*yMax/step)+1;
+  while(tickCount>7){ step*=2; yMax = step * Math.ceil(maxAbs/step); tickCount = Math.round(2*yMax/step)+1; }
+
+  var decimals = step>=1 ? 0 : (step>=0.1 ? 1 : 2);
+
+  function yPix(v){ return zeroY - (v / yMax) * (plotH/2); }
+  function xCenter(i){ return padL + (i+0.5)*(plotW/labels.length); }
+
+  // Grid + Y ticks
+  ctx.strokeStyle='rgba(255,255,255,0.25)';
+  ctx.fillStyle='#cfe2ff';
+  ctx.font='12px Arial';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  var v;
+  for(v=-yMax; v<=yMax+1e-9; v+=step){
+    var yy = yPix(v);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W-padR, yy); ctx.stroke();
+    ctx.fillText(v.toFixed(decimals), padL-6, yy);
+  }
+  // Y axis
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H-padB); ctx.stroke();
+
+  // Zero line thicker
+  ctx.strokeStyle='rgba(255,255,255,0.6)';
+  ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(W-padR, zeroY); ctx.stroke();
+  ctx.lineWidth=1;
+
+  // Bars
+  var bandW = plotW/labels.length;
+  var bw = bandW*0.55;
+  for(i=0;i<labels.length;i++){
+    var g = gaps[i];
+    var xc = xCenter(i);
+    var y0 = yPix(0);
+    var y1 = yPix(g);
+    var h = Math.abs(y1 - y0);
+    ctx.fillStyle = g>=0 ? '#f59e0b' : '#16a34a';
+    ctx.fillRect(xc - bw/2, Math.min(y0,y1), bw, h);
+
+    // X labels
+    ctx.fillStyle='#cfe2ff';
+    ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.fillText(labels[i], xc, H-8);
+  }
+}
+
+ // 计算函数
+    function computeES5() {
+  try {
+    var students = num('students_total');
+    var staff = num('staff_total');
+    var colleges = num('colleges_count');
+    var deptCount = num('party_admin_dept_count');
+    var staffPerDept = num('party_admin_staff_per_dept');
+    var partyPerCollege = num('party_admin_staff_per_college');
+    var leadership = num('leadership_posts');
+    var mgmtCap = num('management_cap');
+    var fixedPerCollege = num('fixed_leadership_per_college');
+
+    var ssr = Math.max(1, num('teacher_ssr_target'));
+    var counselorRatio = Math.max(1, num('counselor_ratio'));
+    var saPerCollege = num('student_affairs_staff_per_college');
+    var minCounsPerCollege = num('min_counselor_per_college');
+    var serviceRatio = Math.max(1, num('logistics_service_ratio'));
+    var keyShare = num('logistics_key_share');
+
+    var coef_teaching = num('coef_teaching');
+    var coef_party_admin = num('coef_party_admin');
+    var coef_student_affairs = num('coef_student_affairs');
+    var coef_logistics = num('coef_logistics');
+
+    // 新增的机制系数
+    var sharedCoefficient = num('shared_coefficient'); // 共享系数
+    var innovationCoefficient = num('innovation_coefficient'); // 编制使用创新系数
+    var synergyCoefficient = num('synergy_coefficient'); // 事企协同系数
+
+    // 实际值
+    var actual_teaching = num('actual_teaching');
+    var actual_party_admin = num('actual_party_admin');
+    var actual_student_affairs = num('actual_student_affairs');
+    var actual_logistics = num('actual_logistics');
+
+    // 单位成本
+    var unit_cost_teaching = num('unit_cost_teaching');
+    var unit_cost_party_admin = num('unit_cost_party_admin');
+    var unit_cost_student_affairs = num('unit_cost_student_affairs');
+    var unit_cost_logistics = num('unit_cost_logistics');
+
+    // Base
+    var base_teaching = students / ssr;
+    var base_counselors = Math.max(Math.ceil(students / counselorRatio), colleges * minCounsPerCollege);
+    var base_student_affairs = base_counselors + colleges * saPerCollege;
+    var base_party_admin = deptCount * staffPerDept + colleges * partyPerCollege + leadership + colleges * fixedPerCollege;
+    var base_logistics = ((students + staff) / serviceRatio) * keyShare;
+
+    // 应用共享机制、编制使用创新机制、事企协同机制后的计算
+    var rec_teaching = base_teaching * coef_teaching * sharedCoefficient; // 教学科研岗位需求量
+    var rec_student_affairs = base_student_affairs * coef_student_affairs * innovationCoefficient; // 学生工作岗位需求量
+    var rec_party_admin = base_party_admin * coef_party_admin * innovationCoefficient; // 党群行政岗位需求量
+    var rec_logistics = base_logistics * coef_logistics * synergyCoefficient; // 后勤服务岗位需求量
+
+    var rec_total = rec_teaching + rec_student_affairs + rec_party_admin + rec_logistics;
+
+    // 计算管理占比
+    var mgmtLimit = mgmtCap * rec_total;
+    var warn = rec_party_admin > mgmtLimit ? ('党群与行政管理推荐量（' + rec_party_admin.toFixed(1) + '）高于上限（' + mgmtLimit.toFixed(1) + '，占比 ' + (mgmtCap * 100).toFixed(0) + '%）。') : '';
+    var wb = document.getElementById('warnBox');
+    if (warn) {
+      wb.style.display = 'block';
+      wb.innerHTML = warn;
+    } else {
+      wb.style.display = 'none';
+      wb.innerHTML = '';
+    }
+
+    // 计算KPIs
+    var teacherRatio = rec_teaching > 0 ? (actual_teaching / rec_teaching) : 0;
+    var counselorNeed = Math.ceil(students / counselorRatio);
+    var counselorActual = actual_student_affairs - colleges * saPerCollege;
+    var counselorRatio = counselorNeed > 0 ? (counselorActual / counselorNeed) : 0;
+    var mgmtShare = rec_total > 0 ? rec_party_admin / rec_total : 0;
+
+    function cls(v) {
+      if (v < 0.85) return 'bad';
+      if (v < 0.9) return 'warn';
+      if (v > 1.4) return 'bad';
+      if (v > 1.25) return 'warn';
+      return 'ok';
+    }
+
+    setVal('kpi_teacher_ratio', teacherRatio.toFixed(2), cls(teacherRatio));
+    document.getElementById('kpi_teacher_tag').innerHTML = '教师充足度 · ' + (teacherRatio < 0.9 ? '偏紧' : (teacherRatio > 1.25 ? '偏高' : '良好'));
+    var ccls = counselorRatio >= 1 ? 'ok' : (counselorRatio >= 0.9 ? 'warn' : 'bad');
+    setVal('kpi_counselor_ratio', counselorRatio.toFixed(2), ccls);
+    document.getElementById('kpi_counselor_tag').innerHTML = '辅导员：实际 ' + Math.max(0, counselorActual) + ' / 需要 ' + counselorNeed;
+    var mcls = mgmtShare <= mgmtCap ? 'ok' : (mgmtShare <= mgmtCap * 1.1 ? 'warn' : 'bad');
+    setVal('kpi_mgmt_share', (mgmtShare * 100).toFixed(1) + '%', mcls);
+    document.getElementById('kpi_mgmt_tag').innerHTML = '上限 ' + (mgmtCap * 100).toFixed(0) + '%（仅预警，不自动截断）';
+
+    // 计算成本
+    var rec_cost_teaching = rec_teaching * unit_cost_teaching;
+    var rec_cost_party_admin = rec_party_admin * unit_cost_party_admin;
+    var rec_cost_student_affairs = rec_student_affairs * unit_cost_student_affairs;
+    var rec_cost_logistics = rec_logistics * unit_cost_logistics;
+    var act_cost_teaching = actual_teaching * unit_cost_teaching;
+    var act_cost_party_admin = actual_party_admin * unit_cost_party_admin;
+    var act_cost_student_affairs = actual_student_affairs * unit_cost_student_affairs;
+    var act_cost_logistics = actual_logistics * unit_cost_logistics;
+
+    var totalRecCost = rec_cost_teaching + rec_cost_party_admin + rec_cost_student_affairs + rec_cost_logistics;
+    var totalActCost = act_cost_teaching + act_cost_party_admin + act_cost_student_affairs + act_cost_logistics;
+    var costGap = totalActCost - totalRecCost;
+    setVal('kpi_cost_gap', (costGap >= 0 ? '+' : '') + costGap.toFixed(1), 'ok');
+    document.getElementById('kpi_cost_tag').innerHTML = '推荐 ' + totalRecCost.toFixed(1) + ' vs 实际 ' + totalActCost.toFixed(1) + '（万元/年）';
+
+    // 更新表格数据
+    var tbody = document.getElementById('table').getElementsByTagName('tbody')[0];
+    tbody.innerHTML = ''; // 清空表格内容
+
+    function addRow(name, rec, act, uc) {
+      var gap = rec - act;
+      var gapCls = gap >= 0 ? 'ok' : (gap > -5 ? 'warn' : 'bad');
+      var recCost = rec * uc;
+      var actCost = act * uc;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${name}</td>
+        <td>${rec.toFixed(1)}</td>
+        <td>${act.toFixed(1)}</td>
+        <td class="${gapCls}">${gap >= 0 ? '缺 ' + gap.toFixed(1) : '冗 ' + Math.abs(gap).toFixed(1)}</td>
+        <td>${uc.toFixed(1)}</td>
+        <td>${recCost.toFixed(1)}</td>
+        <td>${actCost.toFixed(1)}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // 为每个类别添加一行
+    addRow('教学科研', rec_teaching, actual_teaching, unit_cost_teaching);
+    addRow('党群行政', rec_party_admin, actual_party_admin, unit_cost_party_admin);
+    addRow('学生工作', rec_student_affairs, actual_student_affairs, unit_cost_student_affairs);
+    addRow('后勤服务', rec_logistics, actual_logistics, unit_cost_logistics);
+
+    // 绘制图表
+    var labels = ['教学科研', '党群行政', '学生工作', '后勤服务'];
+    var ratios = [
+      rec_teaching > 0 ? (actual_teaching / rec_teaching) : 0,
+      rec_party_admin > 0 ? (actual_party_admin / rec_party_admin) : 0,
+      rec_student_affairs > 0 ? (actual_student_affairs / rec_student_affairs) : 0,
+      rec_logistics > 0 ? (actual_logistics / rec_logistics) : 0
+    ];
+    drawRadarRatio('radar', labels, ratios);
+
+    var gaps = [rec_teaching - actual_teaching, rec_party_admin - actual_party_admin, rec_student_affairs - actual_student_affairs, rec_logistics - actual_logistics];
+    drawBarES5('bar', labels, gaps);
+  } catch (e) {
+    var wb = document.getElementById('warnBox');
+    if (wb) {
+      wb.style.display = 'block';
+      wb.innerHTML = '计算出错：' + e.message;
+    }
+  }
+}
+// 初始：应用默认保障水平（适度）
+applyLevelES5();
+
+</script>
+</body>
+</html>
